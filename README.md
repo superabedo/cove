@@ -1,5 +1,9 @@
 # Cove
 
+[Try the live demo](https://superabedo.github.io/cove/) · [Build and test results](https://github.com/superabedo/cove/actions/workflows/verify.yml)
+
+The demo uses fictional data and saves changes in your browser. Account features require the server described below.
+
 A personal finance dashboard for tracking cash flow in Canadian dollars. Choose a month to compare income and expenses, explore category spending, and see how much room is left in each budget.
 
 ![Cove with fictional data](docs/overview.png)
