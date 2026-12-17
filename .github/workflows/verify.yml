@@ -1,0 +1,38 @@
+name: Verify Cove
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cove
+          POSTGRES_PASSWORD: ephemeral-ci
+          POSTGRES_DB: cove
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U cove" --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: npm ci && npm test && npm run build
+        working-directory: web
+      - run: mvn -B clean verify
+      - run: mvn -B test
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/cove
+          DB_USER: cove
+          DB_PASSWORD: ephemeral-ci
+      - run: docker build -t cove:ci .
